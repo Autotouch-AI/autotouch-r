@@ -1,0 +1,68 @@
+name: R CMD check
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  rcmdcheck:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up R
+        uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+
+      - name: Install system dependencies (Ubuntu)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libcurl4-openssl-dev
+
+      - name: Install R package dependencies
+        shell: Rscript {0}
+        run: |
+          install.packages(c("curl", "jsonlite", "testthat"))
+
+      - name: Build source tarball
+        shell: bash
+        run: |
+          R CMD build .
+          ls -la autotouch_*.tar.gz
+
+      - name: Run R CMD check --as-cran --no-manual
+        shell: bash
+        env:
+          _R_CHECK_CRAN_INCOMING_: "false"
+        run: |
+          set +e
+          R CMD check --as-cran --no-manual autotouch_0.1.0.tar.gz
+          rc=$?
+          set -e
+          echo "=== 00check.log ==="
+          cat autotouch.Rcheck/00check.log
+          if [ "$rc" -ne 0 ]; then
+            exit "$rc"
+          fi
+          if grep -E "Status:.*(ERROR|WARNING|NOTE)" autotouch.Rcheck/00check.log; then
+            echo "Failing due to non-zero ERROR/WARNING/NOTE count."
+            exit 1
+          fi
+
+      - name: Upload built R source tarball
+        if: runner.os == 'Linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: autotouch-r-tarball
+          path: autotouch_0.1.0.tar.gz

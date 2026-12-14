@@ -1,0 +1,24 @@
+Package: autotouch
+Type: Package
+Title: Client for the 'Autotouch' AI REST API
+Version: 0.1.0
+Authors@R: c(
+    person("Nic", "Nicolo", , "nic@autotouch.ai", role = c("aut", "cre")),
+    person("Autotouch AI", role = "cph")
+  )
+Description: Provides an R client for the 'Autotouch' AI sales engagement REST
+    API (<https://www.autotouch.ai>). Supports API key verification and
+    creating, retrieving, updating, querying, and deleting leads, lead contact
+    channels, and companies using 'curl' and 'jsonlite'.
+License: MIT + file LICENSE
+URL: https://www.autotouch.ai, https://github.com/Autotouch-AI/autotouch-r
+BugReports: https://github.com/Autotouch-AI/autotouch-r/issues
+Encoding: UTF-8
+Imports:
+    curl,
+    jsonlite,
+    utils
+Suggests:
+    testthat (>= 3.0.0)
+Config/testthat/edition: 3
+NeedsCompilation: no

@@ -1,0 +1,6 @@
+^\.github$
+^\.gitignore$
+^LICENSE\.md$
+^autotouch_.*\.tar\.gz$
+^autotouch\.Rcheck$
+^\.Rproj\.user$
